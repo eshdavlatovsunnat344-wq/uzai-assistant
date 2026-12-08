@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>UzAI Assistant — O'zbekcha sun'iy intellekt yordamchisi</title>
+<meta name="description" content="UzAI Assistant — o'zbek tilidagi aqlli yordamchi. Savol bering, matn yozdiring, tarjima qiling.">
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%2322d3ee'/><text x='16' y='23' font-size='18' text-anchor='middle' font-family='sans-serif' font-weight='700' fill='%230b1020'>U</text></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="bg"></div>
+<header class="nav">
+  <a class="brand" href="#top"><span class="logo">U</span><span>UzAI <b>Assistant</b></span></a>
+  <nav>
+    <a href="#imkoniyatlar">Imkoniyatlar</a>
+    <a href="#chat">Suhbat</a>
+    <a href="#savol">Savollar</a>
+  </nav>
+  <a class="btn small" href="#chat">Boshlash</a>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <span class="pill">✨ O'zbek tilidagi sun'iy intellekt</span>
+    <h1>Savol bering. <span class="grad">UzAI</span> javob beradi.</h1>
+    <p>O'zbek tilida yozing, tarjima qiling, o'rganing va g'oyalar toping — tez, oddiy va qulay.</p>
+    <div class="cta">
+      <a class="btn" href="#chat">Suhbatni boshlash →</a>
+      <a class="btn ghost" href="#imkoniyatlar">Ko'proq bilish</a>
+    </div>
+  </section>
+
+  <section id="chat" class="chat-wrap">
+    <div class="chat">
+      <div class="chat-head">
+        <span class="logo">U</span>
+        <div><strong>UzAI Assistant</strong><small><i class="dot"></i> Onlayn</small></div>
+        <button id="clear" class="icon" title="Suhbatni tozalash" aria-label="Suhbatni tozalash">⟲</button>
+      </div>
+      <div id="messages" class="messages" aria-live="polite"></div>
+      <div class="chips" id="chips">
+        <button>Salom, o'zingni tanishtir</button>
+        <button>Ingliz tiliga tarjima qil</button>
+        <button>Insho yozishga yordam ber</button>
+        <button>Dasturlashni qayerdan boshlay?</button>
+      </div>
+      <form id="form" class="composer" autocomplete="off">
+        <textarea id="input" rows="1" placeholder="Xabaringizni yozing..." aria-label="Xabar"></textarea>
+        <button class="send" type="submit" aria-label="Yuborish" id="send">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg>
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <section id="imkoniyatlar" class="features">
+    <h2>Nimalar qila oladi?</h2>
+    <div class="grid">
+      <article><i>💬</i><h3>Tabiiy suhbat</h3><p>O'zbek tilida erkin muloqot qiling, savollaringizga tushunarli javob oling.</p></article>
+      <article><i>🌍</i><h3>Tarjima</h3><p>O'zbek, ingliz va rus tillari orasida tez tarjima.</p></article>
+      <article><i>✍️</i><h3>Matn yozish</h3><p>Xat, insho, e'lon va ijtimoiy tarmoq postlari uchun yordam.</p></article>
+      <article><i>🎓</i><h3>O'rganish</h3><p>Darslar, tushuntirishlar va imtihonga tayyorgarlik.</p></article>
+      <article><i>💻</i><h3>Dasturlash</h3><p>Kod yozish, xatolarni topish va g'oyalarni sinash.</p></article>
+      <article><i>🔒</i><h3>Xavfsiz</h3><p>Suhbatlaringiz sizning brauzeringizda saqlanadi.</p></article>
+    </div>
+  </section>
+
+  <section id="savol" class="faq">
+    <h2>Ko'p so'raladigan savollar</h2>
+    <details><summary>UzAI Assistant bepulmi?</summary><p>Ha, hozircha sinov versiyasi bepul.</p></details>
+    <details><summary>Qaysi tillarni tushunadi?</summary><p>Asosan o'zbek tilini, shuningdek ingliz va rus tillarini.</p></details>
+    <details><summary>Telefonda ishlaydimi?</summary><p>Ha, sayt telefon, planshet va kompyuterga moslashgan.</p></details>
+  </section>
+</main>
+
+<footer>© <span id="y"></span> UzAI Assistant · O'zbekiston uchun ❤️</footer>
+<script src="app.js"></script>
+</body>
+</html>
