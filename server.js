@@ -4,7 +4,23 @@ const PORT = process.env.PORT || 8080;
 const PUB = path.join(__dirname, 'public');
 // Groq (OpenAI-compatible API), called directly. Only UZAI_API_KEY (gsk_...) is needed.
 const KEY = (process.env.UZAI_API_KEY || '').trim().replace(/^["']|["']$/g, '');
-const MODEL = 'llama-3.3-70b-versatile';
+let MODEL = (process.env.UZAI_MODEL || '').trim() || 'llama-3.3-70b-versatile';
+const PREFERRED = ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant', 'openai/gpt-oss-20b', 'openai/gpt-oss-120b', 'gemma2-9b-it'];
+const GROQ_MODELS = 'https://api.groq.com/openai/v1/models';
+// If the model isn't available to this key, ask Groq which models are, and pick one.
+async function pickModel() {
+  const r = await fetch(GROQ_MODELS, {headers: {Authorization: 'Bearer ' + KEY}, signal: AbortSignal.timeout(15000)});
+  if (!r.ok) return null;
+  const ids = ((await r.json()).data || []).map(m => m.id).filter(id => !/whisper|tts|guard|embed|playai|orpheus/i.test(id));
+  console.error('models available to this key:', ids.join(', '));
+  return PREFERRED.find(m => ids.includes(m) && m !== MODEL) || ids.find(id => id !== MODEL) || null;
+}
+const callGroq = (msgs) => fetch(GROQ_URL, {
+  method: 'POST',
+  headers: {'Content-Type': 'application/json', Authorization: 'Bearer ' + KEY},
+  body: JSON.stringify({model: MODEL, messages: [{role: 'system', content: SYSTEM}, ...msgs]}),
+  signal: AbortSignal.timeout(45000),
+});
 const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
 const SYSTEM = process.env.UZAI_SYSTEM_PROMPT ||
   "Siz UzAI Assistant — o'zbek tilidagi aqlli yordamchisiz. Foydalanuvchi boshqa til so'ramasa, doim aniq va do'stona o'zbek tilida (lotin yozuvida) javob bering.";
@@ -39,15 +55,15 @@ async function chat(req, res) {
   if (!msgs.length || msgs[msgs.length - 1].role !== 'user') return json(res, 400, {error: "Xabar bo'sh."});
   if (!KEY) return json(res, 200, {demo: true});
   try {
-    const r = await fetch(GROQ_URL, {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json', Authorization: 'Bearer ' + KEY},
-      body: JSON.stringify({model: MODEL, messages: [{role: 'system', content: SYSTEM}, ...msgs]}),
-      signal: AbortSignal.timeout(45000),
-    });
+    let r = await callGroq(msgs);
+    if (r.status === 404 || r.status === 403) { // model missing or not permitted for this key
+      const alt = await pickModel().catch(() => null);
+      if (alt) { console.error(`model ${MODEL} unavailable (${r.status}); switching to ${alt}`); MODEL = alt; r = await callGroq(msgs); }
+    }
     if (!r.ok) {
       console.error('provider error', r.status, (await r.text()).slice(0, 300));
-      const m = r.status === 401 || r.status === 403 || r.status === 400 ? "AI kaliti noto'g'ri. Administrator sozlamalarni tekshirishi kerak."
+      const m = r.status === 401 ? "AI kaliti noto'g'ri. Administrator sozlamalarni tekshirishi kerak."
+        : r.status === 404 || r.status === 403 ? "Tanlangan AI modeliga ruxsat yo'q. Groq akkauntida modelni tekshiring."
         : r.status === 429 ? "AI xizmati band yoki limit tugagan. Birozdan so'ng urinib ko'ring."
         : "AI xizmatidan xatolik keldi. Qayta urinib ko'ring.";
       return json(res, 502, {error: m});
