@@ -2,11 +2,10 @@
 const http = require('http'), fs = require('fs'), path = require('path');
 const PORT = process.env.PORT || 8080;
 const PUB = path.join(__dirname, 'public');
-// Always Google Gemini, called directly. Only UZAI_API_KEY is needed; UZAI_MODEL is optional.
+// Groq (OpenAI-compatible API), called directly. Only UZAI_API_KEY (gsk_...) is needed.
 const KEY = (process.env.UZAI_API_KEY || '').trim().replace(/^["']|["']$/g, '');
-const mm = (process.env.UZAI_MODEL || '').match(/gemini[\w.\-]*/i); // tolerate junk like "3. gemini-2.0-flash"
-const MODEL = mm ? mm[0] : 'gemini-flash-latest';
-const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
+const MODEL = 'llama-3.3-70b-versatile';
+const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
 const SYSTEM = process.env.UZAI_SYSTEM_PROMPT ||
   "Siz UzAI Assistant — o'zbek tilidagi aqlli yordamchisiz. Foydalanuvchi boshqa til so'ramasa, doim aniq va do'stona o'zbek tilida (lotin yozuvida) javob bering.";
 const MIME = {'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml','.png':'image/png','.ico':'image/x-icon'};
@@ -40,13 +39,10 @@ async function chat(req, res) {
   if (!msgs.length || msgs[msgs.length - 1].role !== 'user') return json(res, 400, {error: "Xabar bo'sh."});
   if (!KEY) return json(res, 200, {demo: true});
   try {
-    const r = await fetch(GEMINI_URL, {
+    const r = await fetch(GROQ_URL, {
       method: 'POST',
-      headers: {'Content-Type': 'application/json', 'X-goog-api-key': KEY},
-      body: JSON.stringify({
-        systemInstruction: {parts: [{text: SYSTEM}]},
-        contents: msgs.map(m => ({role: m.role === 'assistant' ? 'model' : 'user', parts: [{text: m.content}]})),
-      }),
+      headers: {'Content-Type': 'application/json', Authorization: 'Bearer ' + KEY},
+      body: JSON.stringify({model: MODEL, messages: [{role: 'system', content: SYSTEM}, ...msgs]}),
       signal: AbortSignal.timeout(45000),
     });
     if (!r.ok) {
@@ -57,7 +53,7 @@ async function chat(req, res) {
       return json(res, 502, {error: m});
     }
     const j = await r.json();
-    const reply = j.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('');
+    const reply = j.choices?.[0]?.message?.content;
     if (!reply) return json(res, 502, {error: "AI bo'sh javob qaytardi."});
     json(res, 200, {reply});
   } catch (e) {
@@ -77,4 +73,4 @@ http.createServer((req, res) => {
     res.writeHead(200, {'Content-Type': MIME[path.extname(f)] || 'application/octet-stream'});
     res.end(d);
   });
-}).listen(PORT, '0.0.0.0', () => console.log('UzAI on', PORT, KEY ? `(Gemini: ${MODEL})` : '(demo mode)'));
+}).listen(PORT, '0.0.0.0', () => console.log('UzAI on', PORT, KEY ? `(Groq: ${MODEL})` : '(demo mode)'));
