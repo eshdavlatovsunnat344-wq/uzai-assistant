@@ -1,4 +1,4 @@
-// Zero-dependency server: static frontend + POST /api/chat (AI key stays server-side).
+j// Zero-dependency server: static frontend + POST /api/chat (AI key stays server-side).
 const http = require('http'), fs = require('fs'), path = require('path');
 const PORT = process.env.PORT || 8080;
 const PUB = path.join(__dirname, 'public');
@@ -82,6 +82,12 @@ http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
   if (url.pathname === '/api/chat') return req.method === 'POST' ? chat(req, res) : json(res, 405, {error: 'POST kerak'});
   if (url.pathname === '/api/status') return json(res, 200, {ai: !!KEY});
+    if (url.pathname === '/icon.png') {
+    const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+    res.writeHead(200, {'Content-Type': 'image/png'});
+    return res.end(Buffer.from(png, 'base64'));
+    }
+  
   let f = path.normalize(path.join(PUB, url.pathname === '/' ? 'index.html' : url.pathname));
   if (!f.startsWith(PUB)) { res.writeHead(403); return res.end(); }
   fs.readFile(f, (e, d) => {
