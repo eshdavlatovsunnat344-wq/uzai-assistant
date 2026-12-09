@@ -82,7 +82,31 @@ http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
   if (url.pathname === '/api/chat') return req.method === 'POST' ? chat(req, res) : json(res, 405, {error: 'POST kerak'});
   if (url.pathname === '/api/status') return json(res, 200, {ai: !!KEY});
-    if (url.pathname === '/icon.png') {
+      if (url.pathname === '/icon.png') {
+    const zlib = require('zlib');
+    const w = 512, h = 512;
+    const raw = Buffer.alloc((w * 4 + 1) * h);
+    for (let y = 0; y < h; y++) {
+      raw[y * (w * 4 + 1)] = 0;
+      for (let x = 0; x < w; x++) {
+        const i = y * (w * 4 + 1) + 1 + x * 4;
+        const inU = (x > 150 && x < 200 && y > 130 && y < 360) ||
+                    (x > 312 && x < 362 && y > 130 && y < 360) ||
+                    (x > 150 && x < 362 && y > 320 && y < 370);
+        raw[i] = inU ? 255 : 34;
+        raw[i + 1] = inU ? 255 : 211;
+        raw[i + 2] = inU ? 255 : 238;
+        raw[i + 3] = 255;
+      }
+    }
+    const crc = (b) => { let c = ~0; for (const x of b) { c ^= x; for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1)); } return ~c >>> 0; };
+    const chunk = (t, d) => { const l = Buffer.alloc(4); l.writeUInt32BE(d.length); const td = Buffer.concat([Buffer.from(t), d]); const c = Buffer.alloc(4); c.writeUInt32BE(crc(td)); return Buffer.concat([l, td, c]); };
+    const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr[8] = 8; ihdr[9] = 6;
+    const png = Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]), chunk('IHDR', ihdr), chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
+    res.writeHead(200, {'Content-Type': 'image/png'});
+    return res.end(png);
+      }
+  
     const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
     res.writeHead(200, {'Content-Type': 'image/png'});
     return res.end(Buffer.from(png, 'base64'));
