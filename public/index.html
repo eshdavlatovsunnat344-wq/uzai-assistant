@@ -1,18 +1,16 @@
-DOCTYPE html>
+<!DOCTYPE html>
 <html lang="uz">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>UzAI Assistant — O'zbekcha sun'iy intellekt yordamchisi</title>
-<meta name="description" content="UzAI Assistant — o'zbek tilidagi aqlli yordamchi. Savol bering, matn yozdiring, tarjima qiling.">
+<meta name="description" content="UzAI Assistant — o'zbek tilidagi aqlli yordamchi. Savol bering, rasm yuklang, ovozli gapiring.">
 <meta name="theme-color" content="#0b1020">
 <meta name="google-site-verification" content="2PollXA2Be9angysWHEyNfksSm6yeEa8zVJJGyf-Osc" />
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%2322d3ee'/><text x='16' y='23' font-size='18' text-anchor='middle' font-family='sans-serif' font-weight='700' fill='%230b1020'>U</text></svg>">
+<link rel="icon" href="/icon.png">
 <link rel="stylesheet" href="style.css">
-  <link rel="manifest" href="manifest.json">
+<link rel="manifest" href="manifest.json">
 <script>if('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');</script>
-
-  
 </head>
 <body>
 <div class="bg"></div>
@@ -30,7 +28,7 @@ DOCTYPE html>
   <section class="hero">
     <span class="pill">✨ O'zbek tilidagi sun'iy intellekt</span>
     <h1>Savol bering. <span class="grad">UzAI</span> javob beradi.</h1>
-    <p>O'zbek tilida yozing, tarjima qiling, o'rganing va g'oyalar toping — tez, oddiy va qulay.</p>
+    <p>O'zbek tilida yozing, ovozli gapiring, rasmga olib savol bering — tez, oddiy va qulay.</p>
     <div class="cta">
       <a class="btn" href="#chat">Suhbatni boshlash →</a>
       <a class="btn ghost" href="#imkoniyatlar">Ko'proq bilish</a>
@@ -41,7 +39,7 @@ DOCTYPE html>
     <div class="chat">
       <div class="chat-head">
         <span class="logo">U</span>
-        <div><strong>UzAI Assistant</strong><small><i class="dot"></i> Onlayn</small></div>
+        <div><strong>UzAI Assistant</strong><small><i class="dot"></i> Onlayn · Ovoz va Kamera</small></div>
         <button id="clear" class="icon" title="Suhbatni tozalash" aria-label="Suhbatni tozalash">⟲</button>
       </div>
       <div id="messages" class="messages" aria-live="polite"></div>
@@ -51,11 +49,36 @@ DOCTYPE html>
         <button>Insho yozishga yordam ber</button>
         <button>Dasturlashni qayerdan boshlay?</button>
       </div>
+
+      <div id="preview-wrap" class="preview-wrap" hidden>
+        <div class="preview-box">
+          <img id="preview-img" src="" alt="Tanlangan rasm">
+          <button type="button" id="remove-img" title="Rasmni o'chirish">✕</button>
+        </div>
+      </div>
+
       <form id="form" class="composer" autocomplete="off">
-        <textarea id="input" rows="1" placeholder="Xabaringizni yozing..." aria-label="Xabar"></textarea>
-        <button class="send" type="submit" aria-label="Yuborish" id="send">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg>
-        </button>
+        <div class="composer-pill">
+          <label for="cam-input" class="tool-btn" title="Kamera orqali rasmga olish">
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          </label>
+          <input type="file" id="cam-input" accept="image/*" capture="environment" hidden>
+
+          <label for="gal-input" class="tool-btn" title="Galereyadan rasm tanlash">
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          </label>
+          <input type="file" id="gal-input" accept="image/*" hidden>
+
+          <textarea id="input" rows="1" placeholder="UzAI ga xabar yozing..." aria-label="Xabar"></textarea>
+
+          <button type="button" id="mic-btn" class="tool-btn" title="Ovozli xabar (Mikrofon)">
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+          </button>
+
+          <button class="send" type="submit" aria-label="Yuborish" id="send">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+          </button>
+        </div>
       </form>
     </div>
   </section>
@@ -63,9 +86,9 @@ DOCTYPE html>
   <section id="imkoniyatlar" class="features">
     <h2>Nimalar qila oladi?</h2>
     <div class="grid">
-      <article><i>💬</i><h3>Tabiiy suhbat</h3><p>O'zbek tilida erkin muloqot qiling, savollaringizga tushunarli javob oling.</p></article>
+      <article><i>📷</i><h3>Kamera va Rasm</h3><p>Kitob, masala yoki biror narsani rasmga olib yuboring — UzAI tushuntirib beradi.</p></article>
+      <article><i>🎤</i><h3>Ovozli muloqot</h3><p>Yozishga erinsangiz, mikrofonni bosib gapiring va javobni ovozli tinglang.</p></article>
       <article><i>🌍</i><h3>Tarjima</h3><p>O'zbek, ingliz va rus tillari orasida tez tarjima.</p></article>
-      <article><i>✍️</i><h3>Matn yozish</h3><p>Xat, insho, e'lon va ijtimoiy tarmoq postlari uchun yordam.</p></article>
       <article><i>🎓</i><h3>O'rganish</h3><p>Darslar, tushuntirishlar va imtihonga tayyorgarlik.</p></article>
       <article><i>💻</i><h3>Dasturlash</h3><p>Kod yozish, xatolarni topish va g'oyalarni sinash.</p></article>
       <article><i>🔒</i><h3>Xavfsiz</h3><p>Suhbatlaringiz sizning brauzeringizda saqlanadi.</p></article>
@@ -75,7 +98,7 @@ DOCTYPE html>
   <section id="savol" class="faq">
     <h2>Ko'p so'raladigan savollar</h2>
     <details><summary>UzAI Assistant bepulmi?</summary><p>Ha, hozircha sinov versiyasi bepul.</p></details>
-    <details><summary>Qaysi tillarni tushunadi?</summary><p>Asosan o'zbek tilini, shuningdek ingliz va rus tillarini.</p></details>
+    <details><summary>Kamera va ovoz qanday ishlaydi?</summary><p>Chat pastidagi kamera tugmasini bosib rasmga oling yoki mikrofon tugmasini bosib o'zbek tilida gapiring.</p></details>
     <details><summary>Telefonda ishlaydimi?</summary><p>Ha, sayt telefon, planshet va kompyuterga moslashgan.</p></details>
   </section>
 </main>
@@ -84,3 +107,4 @@ DOCTYPE html>
 <script src="app.js"></script>
 </body>
 </html>
+
