@@ -4,11 +4,12 @@ const PUB = path.join(__dirname, 'public');
 const KEY = (process.env.UZAI_API_KEY || '').trim().replace(/^["']|["']$/g, '');
 let MODEL = (process.env.UZAI_MODEL || '').trim() || 'llama-3.3-70b-versatile';
 const VISION_MODELS = new Array(
-'meta-llama/llama-4-scout-17b-16e-instruct',
-'meta-llama/llama-4-maverick-17b-128e-instruct',
-'llama-3.2-90b-vision-preview',
-'llama-3.2-11b-vision-preview'
+  'qwen/qwen3.8-27b',
+  'meta-models/muse-spark-open',
+  'meta-llama/llama-4-scout-17b-16e-instruct',
+  'meta-llama/llama-4-maverick-17b-128e-instruct'
 );
+
 const PREFERRED = new Array('llama-3.3-70b-versatile', 'llama-3.1-8b-instant', 'openai/gpt-oss-20b', 'gemma2-9b-it');
 const GROQ_MODELS = 'https://api.groq.com/openai/v1/models';
 const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
